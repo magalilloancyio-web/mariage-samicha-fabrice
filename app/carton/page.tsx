@@ -12,23 +12,40 @@ import { WEDDING } from "@/lib/config";
 export default function CartonPage() {
   const [names, setNames] = useState("");
   const [blank, setBlank] = useState(4);
+  const [format, setFormat] = useState<"a4" | "photo">("a4");
+  const photo = format === "photo";
+  const perSheet = photo ? 1 : 4;
   const list = names
     .split("\n")
     .map((n) => n.trim())
     .filter(Boolean);
   const cards: (string | null)[] = list.length ? list : Array.from({ length: blank }, () => null);
   const sheets: (string | null)[][] = [];
-  for (let i = 0; i < cards.length; i += 4) sheets.push(cards.slice(i, i + 4));
+  for (let i = 0; i < cards.length; i += perSheet) sheets.push(cards.slice(i, i + perSheet));
 
   return (
     <main className="flex min-h-dvh flex-col items-center gap-6 px-4 py-8 print:block print:min-h-0 print:p-0">
-      <style>{`@page { size: A4 portrait; margin: 0; }`}</style>
+      <style>{photo ? `@page { size: 100mm 150mm; margin: 0; }` : `@page { size: A4 portrait; margin: 0; }`}</style>
 
       <section className="no-print w-full max-w-xl space-y-4 rounded-3xl border border-sable bg-papier/70 p-5">
         <h1 className="font-script text-5xl text-terra">Cartons pour les assiettes</h1>
         <p className="text-brun/80">
-          Format A6 (10,5 × 14,8 cm), 4 cartons par feuille A4. Imprimez en taille réelle (« 100 % », sans « ajuster à la page »), puis découpez le long des pointillés.
+          Choisissez le papier, puis imprimez en taille réelle (« 100 % », sans « ajuster à la page »).
         </p>
+        <fieldset className="space-y-2">
+          <legend className="mb-1 font-medium">Papier</legend>
+          {(
+            [
+              ["a4", "Feuille A4 : 4 cartons A6 à découper"],
+              ["photo", "Papier photo 10 × 15 cm : 1 carton par feuille, sans découpe"],
+            ] as const
+          ).map(([v, label]) => (
+            <label key={v} className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 ${format === v ? "border-terra bg-creme" : "border-sable"}`}>
+              <input type="radio" name="format" className="size-5 accent-terra" checked={format === v} onChange={() => setFormat(v)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
         <label className="block">
           <span className="mb-1 block font-medium">Prénoms des invités (facultatif, un par ligne)</span>
           <textarea
@@ -46,11 +63,11 @@ export default function CartonPage() {
             <span className="font-medium">Nombre de cartons</span>
             <input
               type="number"
-              min={4}
-              step={4}
+              min={1}
+              step={perSheet}
               className="field !h-12 !w-28"
               value={blank}
-              onChange={(e) => setBlank(Math.max(4, Math.min(400, Number(e.target.value) || 4)))}
+              onChange={(e) => setBlank(Math.max(1, Math.min(400, Number(e.target.value) || 1)))}
             />
           </label>
         )}
@@ -62,10 +79,12 @@ export default function CartonPage() {
       {sheets.map((sheet, s) => (
         <div
           key={s}
-          className="grid h-[297mm] w-[210mm] shrink-0 grid-cols-2 grid-rows-2 bg-white shadow-xl max-[820px]:hidden print:!grid print:break-after-page print:last-of-type:break-after-auto print:shadow-none"
+          className={`grid shrink-0 bg-white shadow-xl max-[820px]:hidden print:!grid print:break-after-page print:last-of-type:break-after-auto print:shadow-none ${
+            photo ? "h-[150mm] w-[100mm]" : "h-[297mm] w-[210mm] grid-cols-2 grid-rows-2"
+          }`}
         >
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} name={sheet[i]} empty={i >= sheet.length} />
+          {Array.from({ length: perSheet }).map((_, i) => (
+            <Card key={i} name={sheet[i]} empty={i >= sheet.length} photo={photo} />
           ))}
         </div>
       ))}
@@ -74,9 +93,9 @@ export default function CartonPage() {
   );
 }
 
-function Card({ name, empty }: { name: string | null | undefined; empty: boolean }) {
+function Card({ name, empty, photo }: { name: string | null | undefined; empty: boolean; photo: boolean }) {
   return (
-    <div className="relative h-[148.5mm] w-[105mm] overflow-hidden border-[0.3mm] border-dashed border-sable bg-creme print:border-[#cbb79c]">
+    <div className={`relative overflow-hidden bg-creme ${photo ? "h-[150mm] w-[100mm]" : "h-[148.5mm] w-[105mm] border-[0.3mm] border-dashed border-sable print:border-[#cbb79c]"}`}>
       {!empty && (
         <div className="flex h-full flex-col items-center px-[9mm] pt-[11mm] text-center">
           <Flowers className="absolute -right-2 -bottom-1 w-[34mm]" />
