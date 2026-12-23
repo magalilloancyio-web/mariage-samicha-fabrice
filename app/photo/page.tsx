@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BottomNav, CameraIcon, ImagesIcon } from "@/components/BottomNav";
 import { DeleteSheet } from "@/components/DeleteSheet";
 import { Divider } from "@/components/Ornaments";
@@ -20,6 +20,28 @@ export default function PhotoPage() {
   const libraryRef = useRef<HTMLInputElement>(null);
 
   const sentNow = items.filter((i) => i.status === "done").length;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [toast, setToast] = useState("");
+  const lastSent = useRef(0);
+
+  // Descend vers les miniatures dès qu'une photo est ajoutée, pour voir l'envoi.
+  function onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    add(files);
+    setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+  }
+
+  // Petit message de confirmation à chaque photo envoyée.
+  useEffect(() => {
+    if (sentNow > lastSent.current) {
+      const n = sentNow - lastSent.current;
+      setToast(n > 1 ? `${n} photos envoyées 🤎` : "Photo envoyée 🤎");
+      const t = setTimeout(() => setToast(""), 2800);
+      lastSent.current = sentNow;
+      return () => clearTimeout(t);
+    }
+    lastSent.current = sentNow;
+  }, [sentNow]);
   const myCount = Math.max(data?.myCount ?? 0, sentNow);
 
   return (
@@ -52,7 +74,7 @@ export default function PhotoPage() {
         capture="environment"
         className="hidden"
         onChange={(e) => {
-          if (e.target.files) add(e.target.files);
+          onFiles(e.target.files);
           e.target.value = "";
         }}
       />
@@ -63,12 +85,12 @@ export default function PhotoPage() {
         multiple
         className="hidden"
         onChange={(e) => {
-          if (e.target.files) add(e.target.files);
+          onFiles(e.target.files);
           e.target.value = "";
         }}
       />
 
-      <div className="mt-8 rounded-3xl border border-sable/80 bg-papier/70 px-5 py-4">
+      <div ref={panelRef} className="mt-8 scroll-mb-28 rounded-3xl border border-sable/80 bg-papier/70 px-5 py-4">
         <p className="font-serif text-xl text-terra-fonce">
           {myCount ? `Vous avez partagé ${plural(myCount, "photo", "photos")} 🤎` : "Vos photos apparaîtront ici"}
         </p>
@@ -91,6 +113,13 @@ export default function PhotoPage() {
             ))}
           </ul>
         )}
+      </div>
+
+      <div
+        aria-live="polite"
+        className={`pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),16px)] z-40 flex justify-center px-6 transition-all duration-300 ${toast ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"}`}
+      >
+        <span className="rounded-full border-2 border-papier bg-brun px-5 py-3 text-lg font-medium text-white shadow-xl">✓ {toast || "Photo envoyée"}</span>
       </div>
 
       {toDelete && (
