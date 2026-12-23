@@ -97,36 +97,36 @@ function Card({ name, empty, photo }: { name: string | null | undefined; empty: 
   return (
     <div className={`relative overflow-hidden bg-creme ${photo ? "h-[150mm] w-[100mm]" : "h-[148.5mm] w-[105mm] border-[0.3mm] border-dashed border-sable print:border-[#cbb79c]"}`}>
       {!empty && (
-        <div className="flex h-full flex-col items-center px-[7mm] pt-[9mm] text-center">
+        <div className="flex h-full flex-col items-center px-[6mm] pt-[8mm] text-center">
           <Flowers className="absolute -right-4 -bottom-3 w-[26mm]" />
           <Flowers className="absolute -left-3 -top-2 w-[21mm] rotate-180" flip />
 
           {name ? (
-            <p className="font-script text-[30pt] leading-none text-terra-fonce">{name}</p>
+            <p className="font-script text-[32pt] leading-none text-terra-fonce">{name}</p>
           ) : (
-            <p className="font-serif text-[11.5pt] font-semibold uppercase tracking-[.25em] text-terra-fonce">Le mariage de</p>
+            <p className="font-serif text-[14pt] font-semibold uppercase tracking-[.2em] text-terra-fonce">Le mariage de</p>
           )}
-          <h2 className={`font-script leading-none text-terra ${name ? "mt-[2mm] text-[23pt]" : "mt-[1.5mm] text-[31pt]"}`}>{WEDDING.title}</h2>
-          <Divider className="mt-[3mm] scale-75" />
+          <h2 className={`font-script leading-none text-terra ${name ? "mt-[1.5mm] text-[26pt]" : "mt-[1mm] text-[36pt]"}`}>{WEDDING.title}</h2>
+          <Divider className="mt-[2mm] scale-75" />
 
-          <p className="mt-[2mm] font-serif text-[18pt] font-semibold leading-tight text-terra-fonce">
+          <p className="mt-[1.5mm] font-serif text-[22pt] font-bold leading-[1.1] text-terra-fonce">
             Vos photos sont
             <br />
             nos plus beaux souvenirs&nbsp;!
           </p>
 
-          <div className="mt-[3.5mm] rounded-[3mm] border border-sable bg-papier p-[2.5mm]">
-            <QrCode className="size-[36mm] [&_svg]:size-full" />
+          <div className="mt-[3mm] rounded-[3mm] border border-sable bg-papier p-[2mm]">
+            <QrCode className="size-[32mm] [&_svg]:size-full" />
           </div>
 
-          <p className="mt-[3mm] font-serif text-[13.5pt] font-medium leading-snug text-brun">
+          <p className="mt-[3mm] font-serif text-[16.5pt] font-semibold leading-tight text-brun">
             Scannez, présentez-vous
             <br />
             et partagez vos photos du week-end.
           </p>
-          <p className="mt-[1.5mm] text-[8.5pt] text-brun/70">Sans application · {siteUrl().replace(/^https?:\/\//, "")}</p>
-          <p className="mt-auto mb-[2.5mm] font-script text-[22pt] leading-none text-terra">Merci d&apos;être à nos côtés</p>
-          <p className="mb-[6mm] font-serif text-[11pt] font-semibold text-terra-fonce">{WEDDING.shortDates} · {WEDDING.venue}</p>
+          <p className="mt-[1.5mm] text-[10pt] text-brun/75">{siteUrl().replace(/^https?:\/\//, "")}</p>
+          <p className="mt-auto mb-[2mm] font-script text-[27pt] leading-none text-terra">Merci d&apos;être à nos côtés</p>
+          <p className="mb-[5mm] font-serif text-[13.5pt] font-bold text-terra-fonce">{WEDDING.shortDates} · {WEDDING.venue}</p>
         </div>
       )}
     </div>
