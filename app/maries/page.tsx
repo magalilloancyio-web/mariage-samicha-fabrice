@@ -198,7 +198,10 @@ export default function MariesPage() {
       {/* Liens utiles */}
       <section className="mt-6 grid gap-3 sm:grid-cols-2">
         <Link href="/qr" target="_blank" className="btn-secondary">
-          QR code à imprimer
+          Affiche QR code (A5)
+        </Link>
+        <Link href="/carton" target="_blank" className="btn-secondary">
+          Cartons pour les assiettes
         </Link>
         <Link href="/diaporama" target="_blank" className="btn-secondary">
           Lancer le diaporama

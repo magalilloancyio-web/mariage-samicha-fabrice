@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
+import { WEDDING } from "@/lib/config";
+
+/** Always the public address, so cards printed from any computer point to the real site. */
 export function siteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "");
+  return WEDDING.siteUrl;
 }
 
 /** QR code pointing to the site home page, in the wedding colours. */
